@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ААС + ОС: Абсолютная подготовка</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --primary-red: #e53935;
+            --primary-red-hover: #c62828;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --correct-bg: #1b5e20;
+            --correct-border: #4caf50;
+            --wrong-bg: #b71c1c;
+            --wrong-border: #f44336;
+            --border-color: #2a2a2a;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px 10px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9), 0 0 20px rgba(229, 57, 53, 0.15);
+            width: 100%;
+            max-width: 1000px;
+            padding: 30px;
+            box-sizing: border-box;
+            position: relative;
+        }
+        /* Навигация */
+        .main-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 10px 20px;
+            transition: 0.3s;
+            border-radius: 4px;
+        }
+        .nav-btn:hover {
+            color: white;
+            background-color: #2a2a2a;
+        }
+        .nav-btn.active {
+            color: var(--primary-red);
+            background-color: rgba(229, 57, 53, 0.1);
+            border-bottom: 2px solid var(--primary-red);
+        }
+        
+        /* Теория */
+        .theory-section { display: none; }
+        .theory-section.active { display: block; }
+        details {
+            background-color: #1e1e1e;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        summary {
+            padding: 15px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary-red);
+            transition: background 0.2s;
+            font-size: 16px;
+        }
+        summary:hover { background-color: #2a2a2a; }
+        summary::-webkit-details-marker { display: none; }
+        summary::after { content: '+'; font-size: 20px; }
+        details[open] summary::after { content: '-'; }
+        .theory-content {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            font-size: 15px;
+            line-height: 1.6;
+            color: #ccc;
+        }
+        .theory-content ul, .theory-content ol { margin-top: 5px; padding-left: 25px; }
+        .theory-content li { margin-bottom: 8px; }
+        .theory-content strong { color: #fff; }
+        .theory-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        .theory-content th, .theory-content td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+        }
+        .theory-content th { background-color: #2a2a2a; color: white; }
+
+        /* Тесты */
+        .quiz-section { display: none; }
+        .quiz-section.active { display: block; }
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stage-btn {
+            background-color: #1e1e1e;
+            border: 2px solid var(--border-color);
+            color: white;
+            padding: 20px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .stage-btn:hover {
+            border-color: var(--primary-red);
+            background-color: #2a2a2a;
+            transform: translateY(-2px);
+        }
+        .stage-btn .num { font-size: 24px; color: var(--primary-red); font-weight: bold; }
+        .stage-btn .desc { font-size: 12px; color: var(--text-muted); }
+
+        /* Интерфейс теста */
+        .header-info {
+            display: flex; justify-content: space-between;
+            font-size: 14px; color: var(--text-muted); margin-bottom: 15px; font-weight: 500;
+        }
+        .progress-bar { width: 100%; height: 6px; background-color: #2a2a2a; border-radius: 3px; margin-bottom: 25px; overflow: hidden; }
+        .progress { height: 100%; background-color: var(--primary-red); width: 0%; transition: width 0.3s; }
+        .question { font-size: 18px; font-weight: 600; margin-bottom: 25px; line-height: 1.5; color: #fff; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            background-color: #1e1e1e; border: 1px solid var(--border-color);
+            padding: 18px; border-radius: 6px; cursor: pointer; font-size: 15px;
+            transition: all 0.2s; color: #bbb; line-height: 1.4;
+        }
+        .option:hover { background-color: #2a2a2a; border-color: #444; }
+        .option.correct { background-color: var(--correct-bg); border-color: var(--correct-border); color: white; font-weight: 500; }
+        .option.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: white; font-weight: 500; }
+        .option.disabled { pointer-events: none; opacity: 0.6; }
+        .option.correct.disabled, .option.wrong.disabled { opacity: 1; }
+        .explanation {
+            margin-top: 25px; padding: 20px; background-color: #0f0f0f;
+            border-left: 4px solid var(--primary-red); border-radius: 4px;
+            font-size: 15px; display: none; line-height: 1.6; color: #bbb;
+        }
+        .explanation strong { color: #fff; display: block; margin-bottom: 8px; }
+        
+        .controls { display: flex; gap: 15px; margin-top: 30px; }
+        .btn {
+            padding: 16px; border: none; border-radius: 6px; font-size: 16px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s; flex: 1;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-primary { background-color: var(--primary-red); color: white; }
+        .btn-primary:hover { background-color: var(--primary-red-hover); box-shadow: 0 0 15px rgba(229, 57, 53, 0.4); }
+        .btn-secondary { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border-color); flex: 0.4; }
+        .btn-secondary:hover { background-color: #2a2a2a; color: white; border-color: #555; }
+        .hide { display: none !important; }
+        
+        .screen { text-align: center; padding: 30px 0; }
+        .screen h2 { color: var(--primary-red); font-size: 36px; margin-bottom: 15px; }
+        .screen p { color: var(--text-muted); font-size: 16px; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Навигация -->
+    <div class="main-nav">
+        <button class="nav-btn active" onclick="switchView('theory-aas')">📖 Теория ААС</button>
+        <button class="nav-btn" onclick="switchView('theory-os')">📖 Теория ОС</button>
+        <button class="nav-btn" onclick="switchView('exam')">🎯 Экзамен (Тесты)</button>
+    </div>
+
+    <!-- ЭКРАН ТЕОРИИ ААС -->
+    <div id="theory-aas" class="theory-section active">
+        <h2 style="color: var(--primary-red); margin-bottom: 20px;">Полные ответы: ААС (22 билета)</h2>
+        <div id="theory-aas-container"></div>
+    </div>
+
+    <!-- ЭКРАН ТЕОРИИ ОС -->
+    <div id="theory-os" class="theory-section">
+        <h2 style="color: var(--primary-red); margin-bottom: 20px;">Полные ответы: Операционные системы (14 билетов)</h2>
+        <div id="theory-os-container"></div>
+    </div>
+
+    <!-- ЭКРАН ЭКЗАМЕНА -->
+    <div id="exam" class="quiz-section">
+        <!-- Меню выбора этапов -->
+        <div id="menu-screen">
+            <h2 style="color: var(--primary-red); text-align: center; margin-bottom: 20px;">ВЫБЕРИ ЭТАП</h2>
+            <div class="stage-grid" id="stage-grid"></div>
+        </div>
+
+        <!-- Экран с вопросами -->
+        <div id="quiz-screen" class="hide">
+            <div class="header-info">
+                <span>Этап: <span id="stage-num" style="color: #fff;">1</span></span>
+                <span>Вопрос: <span id="current-q-num" style="color: #fff;">1</span> / <span id="stage-q-total">0</span></span>
+                <span>Верно: <span id="score-display" style="color: var(--correct-border)">0</span> | Ошибок: <span id="errors-display" style="color: var(--primary-red)">0</span></span>
+            </div>
+            <div class="progress-bar"><div class="progress" id="progress-bar"></div></div>
+            <div class="question" id="question-text">Текст вопроса</div>
+            <div class="options" id="options-container"></div>
+            <div class="explanation" id="explanation-text"></div>
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="backToMenu()">В Меню</button>
+                <button class="btn btn-primary hide" id="next-btn" onclick="nextQuestion()">Далее</button>
+            </div>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="result-screen" class="hide screen">
+            <h2>ЭТАП ЗАВЕРШЕН</h2>
+            <p>Результат:</p>
+            <div style="font-size: 64px; font-weight: bold; color: white; margin: 20px 0;" id="final-score">0</div>
+            <p id="result-message"></p>
+            <button class="btn btn-primary" onclick="backToMenu()">К ЭТАПАМ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ДАННЫЕ ДЛЯ ТЕОРИИ ААС (ИЗ ТВОЕГО ФАЙЛА)
+    // ==========================================
+    const theoryAAS = [
+        { title: "Билет 1. Классификация ЭВМ", text: "<p><strong>Кратко:</strong> ЭВМ классифицируют по четырём основным признакам: принципу действия, поколениям, назначению, размерам и функциональным возможностям.</p><ul><li><strong>По принципу действия:</strong> аналоговые (АВМ, непрерывные вычисления), цифровые (ЦВМ, дискретные вычисления) и гибридные (ГВМ, сочетание).</li><li><strong>По поколениям:</strong> от ламповых (1-е, 1940–50-е) до современных (5-е и далее). Элементная база: лампы → транзисторы → ИС → микропроцессоры → СБИС.</li><li><strong>По назначению:</strong> универсальные, специализированные, проблемно-ориентированные, управляющие.</li><li><strong>По размерам и возможностям:</strong> большие (мейнфреймы), малые (мини-ЭВМ), микро-ЭВМ (ПК), сверхмалые (встраиваемые).</li></ul>" },
+        { title: "Билет 2. Базовые логические операции и схемы", text: "<p><strong>Кратко:</strong> Три базовые операции: конъюнкция (И, ∧), дизъюнкция (ИЛИ, ∨), отрицание (НЕ, ¬).</p><ul><li><strong>Конъюнкция:</strong> истинна только когда оба операнда истинны (A ∧ B).</li><li><strong>Дизъюнкция:</strong> истинна, если истинен хотя бы один операнд (A ∨ B).</li><li><strong>Отрицание:</strong> инвертирует значение (¬A).</li></ul><p>Таблицы истинности перечисляют все комбинации входов и выход. Для двух входов — 4 строки.</p>" },
+        { title: "Билет 3. Схемные логические элементы", text: "<ul><li><strong>Триггер:</strong> элементарная ячейка памяти, хранящая 1 бит.</li><li><strong>Регистр:</strong> набор триггеров для хранения многоразрядного слова.</li><li><strong>Сумматор:</strong> выполняет арифметическое сложение.</li><li><strong>Мультиплексор:</strong> коммутирует один из нескольких входов на один выход по адресу.</li><li><strong>Демультиплексор:</strong> обратная операция.</li><li><strong>Шифратор (кодер):</strong> преобразует унитарный код в двоичный.</li><li><strong>Дешифратор:</strong> преобразует двоичный код в сигнал на одном из выходов.</li><li><strong>Компаратор:</strong> сравнивает два числа.</li></ul>" },
+        { title: "Билет 4. Архитектура фон Неймана", text: "<p><strong>Принципы:</strong></p><ul><li>Двоичное кодирование.</li><li>Программное управление (программа хранится в памяти).</li><li>Последовательное выполнение команд.</li><li>Пять основных блоков: УУ, АЛУ, память, ввод, вывод.</li></ul><p><strong>Пояснение:</strong> УУ и АЛУ объединены в процессор. Команды и данные хранятся в общей памяти и считываются последовательно (принцип хранимой программы).</p>" },
+        { title: "Билет 5. Простейшие типы архитектур. Открытая архитектура. Магистрально-модульный принцип", text: "<ul><li><strong>Магистрально-модульный:</strong> компьютер собирается из отдельных модулей, связанных единой шиной (магистралью).</li><li><strong>Открытая архитектура:</strong> возможность сборки из независимо изготовленных совместимых компонентов (спецификации доступны).</li></ul>" },
+        { title: "Билет 6. Классификация параллельных компьютеров. Классификация Флинна", text: "<ul><li><strong>SISD:</strong> один поток команд, один поток данных (классический последовательный компьютер).</li><li><strong>SIMD:</strong> одна команда — много данных (векторные и GPU-вычисления).</li><li><strong>MISD:</strong> много команд — одни данные (редкий класс).</li><li><strong>MIMD:</strong> много команд — много данных (многопроцессорные и многоядерные системы).</li></ul>" },
+        { title: "Билет 7. Микропроцессоры CISC, RISC, MISC", text: "<ul><li><strong>CISC:</strong> сложная система команд, команды переменной длины и многотактные.</li><li><strong>RISC:</strong> сокращённая система команд, простые команды фиксированной длины, обычно однотактные.</li><li><strong>MISC:</strong> минимальная система команд, часто стековая архитектура.</li></ul>" },
+        { title: "Билет 8. Характеристики и структура микропроцессора", text: "<p><strong>Блоки:</strong> УУ (устройство управления), АЛУ (арифметико-логическое устройство), микропроцессорная память (регистры).</p><p><strong>Характеристики:</strong> тактовая частота, разрядность, набор команд, кэш-память.</p><p>Регистры (PC, IR, PSW, регистры общего назначения) обеспечивают быстрый доступ к операндам и адресам.</p>" },
+        { title: "Билет 9. Системы команд процессора. Регистры процессора", text: "<ul><li><strong>Система команд (ISA):</strong> полный набор инструкций, которые процессор может выполнять.</li><li><strong>Регистры:</strong> сверхбыстрая внутренняя память. Типы: общего назначения, указатель стека, счётчик команд (PC), регистр инструкций (IR), регистр флагов (PSW).</li></ul>" },
+        { title: "Билет 10. Параллелизм вычислений. Конвейеризация. Суперскаляризация", text: "<ul><li><strong>Конвейеризация:</strong> разбиение выполнения команды на стадии, которые могут перекрываться во времени.</li><li><strong>Суперскаляризация:</strong> наличие нескольких конвейеров, позволяющих выполнять более одной команды за такт.</li></ul>" },
+        { title: "Билет 11. Режимы работы процессора", text: "<ul><li><strong>Реальный режим:</strong> однозадачный, адресация до 1 МБ (как в 8086).</li><li><strong>Защищённый режим:</strong> многозадачность, защита памяти, страничная адресация (основной режим современных ОС).</li><li><strong>Виртуальный реальный (V86):</strong> эмуляция реального режима внутри защищённого для совместимости со старыми программами.</li></ul>" },
+        { title: "Билет 12. Системные платы", text: "<ul><li><strong>Форм-факторы:</strong> ATX, microATX, Mini-ITX.</li><li><strong>Интерфейсы:</strong> последовательный (USB, SATA, PCIe), параллельный (LPT, старый IDE), радиальный (вентиляторы).</li></ul>" },
+        { title: "Билет 13. Корпуса ПК и блоки питания", text: "<ul><li><strong>Корпуса:</strong> Full-Tower, Mid-Tower, Mini-Tower, Slim Desktop.</li><li><strong>БП:</strong> ATX, SFX, Flex ATX. Мощность подбирается под энергопотребление.</li></ul>" },
+        { title: "Билет 14. Основные шины расширения", text: "<p>Шины (PCI, PCIe, AGP, USB) обеспечивают подключение устройств. Характеристики: разрядность, пропускная способность, тактовая частота.</p><p>Шина состоит из линий данных, адреса и управления. Принцип — общая магистраль с арбитражем.</p>" },
+        { title: "Билет 15. DMA, Прерывания, Драйверы, P&P, Виды памяти", text: "<ul><li><strong>DMA:</strong> обмен данными между устройством и памятью без участия процессора.</li><li><strong>Прерывания:</strong> сигналы о событиях.</li><li><strong>Драйверы:</strong> программы управления устройствами.</li><li><strong>P&P:</strong> автоматическая конфигурация устройств.</li><li><strong>Память:</strong> постоянная (ROM), переменная (RAM), внутренняя (кэш, регистры), внешняя (диски).</li></ul>" },
+        { title: "Билет 16. Принципы хранения информации. HDD", text: "<p>HDD хранит данные за счёт намагничивания участков магнитного слоя. Компоненты: пластины, головки чтения/записи, привод, контроллер.</p><p>Бит записывается как направление намагниченности. Доступ механический.</p>" },
+        { title: "Билет 17. Flash-память и USB-накопители", text: "<p>Энергонезависимая полупроводниковая память.</p><ul><li><strong>NOR:</strong> быстрее чтение, используется для кода.</li><li><strong>NAND:</strong> плотнее и дешевле, используется в USB-флешках и SSD.</li></ul><p>Хранение основано на плавающем затворе MOSFET: заряд меняет пороговое напряжение (0 или 1).</p>" },
+        { title: "Билет 18. Мониторы и видеоадаптеры", text: "<p>Видеокарта формирует сигнал, монитор отображает. Подключение: VGA, DVI, HDMI, DisplayPort.</p><p>Устройство видеокарты: видеочип, видеопамять, ЦАП/передатчики, разъёмы. Современные мониторы — LCD/OLED.</p>" },
+        { title: "Билет 19. Проекционные аппараты. Аудиосистемы", text: "<ul><li><strong>Проекторы:</strong> DLP, LCD, лазерные. Содержат источник света, модулятор и оптику.</li><li><strong>Аудио:</strong> источник -> ЦАП -> усилитель -> динамики.</li></ul>" },
+        { title: "Билет 20. Принтеры и сканеры", text: "<ul><li><strong>Принтеры:</strong> матричные, струйные, лазерные (фотобарабан + тонер), LED.</li><li><strong>Сканеры:</strong> планшетные, протяжные, ручные. Преобразуют отражённый свет в сигнал (CCD/CIS).</li></ul>" },
+        { title: "Билет 21. Клавиатура и мышь", text: "<p><strong>Клавиатура:</strong> матрица клавиш и контроллер, формирующий скан-коды.</p><p><strong>Мышь:</strong> оптический/лазерный сенсор отслеживает перемещение и нажатия.</p><p>Подключение: проводное (USB, PS/2) или беспроводное.</p>" },
+        { title: "Билет 22. Нестандартные периферийные устройства", text: "<ul><li><strong>Джойстик и трекбол:</strong> альтернативы мыши для игр и CAD.</li><li><strong>Дигитайзер:</strong> графический планшет, преобразует движение пера в координаты.</li><li><strong>Сенсорные мониторы:</strong> совмещают ввод и вывод.</li></ul>" }
+    ];
+
+    // ==========================================
+    // ДАННЫЕ ДЛЯ ТЕОРИИ ОС (ИЗ ТВОЕГО ФАЙЛА)
+    // ==========================================
+    const theoryOS = [
+        { title: "Билет 1. Определение ОС, назначение и функции", text: "<p><strong>ОС</strong> — комплекс программ, обеспечивающих удобную среду для работы и управление ресурсами ЭВМ.</p><ul><li><strong>4 назначения:</strong> удобная среда; эффективное использование ресурсов; защита приложений; управление разделением ресурсов.</li><li><strong>Управление ресурсами (4):</strong> процессором, памятью, устройствами ввода-вывода, файловой системой.</li><li><strong>Организация работы (4):</strong> запуск программ, обработка прерываний, взаимодействие процессов, учёт ресурсов.</li></ul>" },
+        { title: "Билет 2. Этапы развития ОС", text: "<table><tr><th>Поколение</th><th>Период</th><th>Характеристика</th></tr><tr><td>0</td><td>1940–50-е</td><td>ОС отсутствует, машинные коды</td></tr><tr><td>I</td><td>1950–60-е</td><td>Пакетная обработка, однозадачность</td></tr><tr><td>II</td><td>1960–70-е</td><td>Мультипрограммирование, разделение времени</td></tr><tr><td>III</td><td>1970–80-е</td><td>Многорежимные ОС, UNIX, IBM OS/360</td></tr><tr><td>IV</td><td>1980–90-е</td><td>Персональные ОС, GUI (Windows, Mac OS)</td></tr><tr><td>V–VI</td><td>1990-е — наст. вр.</td><td>Сетевые, распределённые, мобильные, виртуализация</td></tr></table>" },
+        { title: "Билет 3. Классификация и обзор современных ОС", text: "<p><strong>3 признака:</strong> по назначению (десктопные, серверные, мобильные, встраиваемые); по числу пользователей (одно- и многопользовательские); по числу задач (одно- и многозадачные).</p><ul><li><strong>Windows:</strong> массовость, ПО; минус — уязвимость.</li><li><strong>Linux/Unix:</strong> открытость, стабильность; минус — сложность.</li><li><strong>macOS/iOS:</strong> оптимизация, безопасность; минус — закрытость.</li><li><strong>Android vs iOS:</strong> Android — открытость и разнообразие; iOS — безопасность и единообразие.</li></ul>" },
+        { title: "Билет 4. Архитектура и структура ОС", text: "<p><strong>Архитектура ОС</strong> — совокупность принципов организации и взаимодействия компонентов.</p><p><strong>Зависит:</strong> производительность, надёжность, расширяемость, переносимость.</p><p><strong>5 уровней:</strong> (1) аппаратура; (2) ядро; (3) системные вызовы; (4) оболочка/утилиты; (5) прикладные программы.</p>" },
+        { title: "Билет 5. Ядро ОС и три подхода", text: "<p><strong>Ядро</strong> — центральная часть, работающая в привилегированном режиме.</p><p><strong>Задачи (4):</strong> управление процессами, памятью, устройствами, обработка прерываний.</p><p><strong>3 подхода:</strong> монолитное, микроядро, гибридное.</p>" },
+        { title: "Билет 6. Монолитное и микроядерное ядро", text: "<ul><li><strong>Монолитное:</strong> всё в одном пространстве. Плюс: высокая производительность. Минус: сложность разработки, низкая устойчивость к сбоям.</li><li><strong>Микроядро:</strong> в ядре минимум (IPC, планирование). Плюс: надёжность, модульность. Минус: накладные расходы на IPC.</li></ul><p><em>Сравнение:</em> монолитное быстрее, микроядро надёжнее и модульнее.</p>" },
+        { title: "Билет 7. Модель клиент-сервер и гибридное ядро", text: "<p><strong>Схема (3 шага):</strong> (1) клиент отправляет запрос; (2) сервер обрабатывает; (3) возвращает результат.</p><p><strong>Гибридное ядро:</strong> сочетание монолитного и микроядерного для баланса производительности и надёжности. Позволяет выносить драйверы в пользовательское пространство, сохраняя скорость критичных служб.</p>" },
+        { title: "Билет 8. Понятие процесса и модель процесса", text: "<ul><li><strong>Процесс:</strong> программа в состоянии выполнения (активна).</li><li><strong>Включает:</strong> код, данные, стек, регистры, состояние.</li><li><strong>3 компонента модели:</strong> программный код, набор данных, контекст выполнения (регистры, PC, PSW).</li></ul>" },
+        { title: "Билет 9. Создание, завершение и состояния процесса", text: "<ul><li><strong>Создание:</strong> запуск программы, порождение дочернего, запрос пользователя (fork).</li><li><strong>Завершение:</strong> ОС освобождает ресурсы, закрывает файлы, уведомляет родителя.</li><li><strong>5 состояний:</strong> новый, готовый, выполняющийся, ожидающий, завершённый.</li></ul>" },
+        { title: "Билет 10. Иерархия процессов и потоки", text: "<ul><li><strong>Иерархия:</strong> древовидная структура (init -> getty -> shell).</li><li><strong>Родительский</strong> создаёт <strong>дочерний</strong>.</li><li><strong>Поток:</strong> единица выполнения внутри процесса, разделяющая адресное пространство.</li><li><strong>Зачем:</strong> параллелизм внутри процесса, асинхронность, эффективное использование многоядерных процессоров.</li></ul>" },
+        { title: "Билет 11. Взаимодействие процессов. Планирование и планировщик", text: "<ul><li><strong>Ситуации взаимодействия:</strong> обмен данными, синхронизация доступа к ресурсам, координация выполнения.</li><li><strong>Планирование:</strong> выбор процесса для выполнения.</li><li><strong>Планировщик:</strong> распределяет процессорное время.</li><li><strong>4 ситуации планирования:</strong> поступление нового процесса, завершение, блокировка, прерывание по таймеру.</li></ul>" },
+        { title: "Билет 12. Алгоритмы планирования и их задачи", text: "<ul><li><strong>Без переключений (неприоритетный):</strong> процесс выполняется до завершения или блокировки.</li><li><strong>С переключениями (приоритетный):</strong> вытеснение по кванту или приоритету.</li></ul><p><strong>Общие задачи:</strong> справедливость, эффективность, минимизация времени ожидания.</p><p><strong>Задачи по системам:</strong> пакетная (пропускная способность), интерактивная (время отклика), реального времени (дедлайны).</p>" },
+        { title: "Билет 13. FIFO, SJF, SRT", text: "<ul><li><strong>FIFO:</strong> «первым пришёл — первым обслужен», невытесняющая. Плюс: простота. Минус: <strong>эффект конвоя</strong> (короткие задания ждут за длинными).</li><li><strong>SJF:</strong> выбирается процесс с наименьшим ожидаемым временем следующего CPU-burst. Минимизирует среднее время ожидания. Проблема: невозможно точно знать длительность заранее.</li><li><strong>SRT:</strong> вытесняющая версия SJF (наименьшее оставшееся время). Накладные расходы выше из-за переключений.</li></ul>" },
+        { title: "Билет 14. Служебные программы Windows. Управление дисками", text: "<ul><li><strong>Служебные:</strong> Управление дисками, Дефрагментация, Очистка диска, Восстановление системы.</li><li><strong>Выполнить:</strong> Win+R (cmd, notepad, calc, diskmgmt.msc).</li><li><strong>Программы:</strong> Блокнот, WordPad, Калькулятор, Paint, Ножницы.</li><li><strong>Дефрагментация:</strong> упорядочивание фрагментов для ускорения доступа.</li><li><strong>Разделы:</strong> основной (загрузочный), расширенный (контейнер), логический (внутри расширенного).</li></ul>" }
+    ];
+
+    // ==========================================
+    // БАЗА ВОПРОСОВ ДЛЯ ТЕСТОВ (ВСЕ ЭТАПЫ)
+    // ==========================================
+    const questionBank = [
+        // ================= ЭТАП 1: ОСНОВЫ ААС =================
+        { stage: 1, q: "По какому признаку ЭВМ делятся на аналоговые, цифровые и гибридные?", options: ["По назначению", "По принципу действия", "По элементной базе", "По размерам"], correct: 1, expl: "По принципу действия (непрерывный, дискретный сигнал, комбинация)." },
+        { stage: 1, q: "Какая логическая операция ЛОЖНА только тогда, когда оба аргумента ложны?", options: ["Конъюнкция (И)", "Дизъюнкция (ИЛИ)", "ИЛИ-НЕ (NOR)", "И-НЕ (NAND)"], correct: 1, expl: "Дизъюнкция (ИЛИ). 0|0 = 0." },
+        { stage: 1, q: "Какой элемент хранит 1 бит информации?", options: ["Регистр", "Триггер", "Сумматор", "Мультиплексор"], correct: 1, expl: "Триггер — базовый элемент памяти на 1 бит." },
+        { stage: 1, q: "В чем суть принципа однородности памяти фон Неймана?", options: ["Команды и данные хранятся в разных местах", "Команды и данные хранятся в одной памяти", "Память делится на кэш и ОЗУ", "Память только для чтения"], correct: 1, expl: "Принцип однородности." },
+        { stage: 1, q: "По размерам и функциональным возможностям ЭВМ делятся на:", options: ["Аналоговые, цифровые", "Универсальные, специализированные", "СуперЭВМ, Большие, Малые, Микро", "1-е, 2-е, 3-е поколение"], correct: 2, expl: "СуперЭВМ, Большие (мейнфреймы), Малые (мини), МикроЭВМ (ПК)." },
+
+        // ================= ЭТАП 2: АРХИТЕКТУРЫ И ЛОГИКА =================
+        { stage: 2, q: "Сколько строк в таблице истинности для функции от 4 переменных?", options: ["4", "8", "16", "32"], correct: 2, expl: "2^4 = 16 строк." },
+        { stage: 2, q: "Устройство, преобразующее двоичный код в позиционный (n входов -> 2^n выходов):", options: ["Шифратор", "Дешифратор", "Мультиплексор", "Демультиплексор"], correct: 1, expl: "Дешифратор (декодер)." },
+        { stage: 2, q: "Какой класс по Флинну у классического ПК?", options: ["SISD", "SIMD", "MISD", "MIMD"], correct: 0, expl: "SISD (Single Instruction, Single Data)." },
+        { stage: 2, q: "Какой класс по Флинну у видеокарт?", options: ["SISD", "SIMD", "MISD", "MIMD"], correct: 1, expl: "SIMD (Одна команда, много данных)." },
+        { stage: 2, q: "Что является 'узким местом' архитектуры фон Неймана?", options: ["Мало памяти", "Медленная шина между ЦП и памятью", "Нет кэша", "Один процессор"], correct: 1, expl: "Ограниченная пропускная способность шины." },
+
+        // ================= ЭТАП 3: ПРОЦЕССОРЫ И ШИНЫ =================
+        { stage: 3, q: "Для какого типа процессоров характерны сложные команды переменной длины?", options: ["RISC", "CISC", "MISC", "ARM"], correct: 1, expl: "CISC (Complex Instruction Set Computer)." },
+        { stage: 3, q: "Главное преимущество RISC-процессоров:", options: ["Сложные команды", "Простота конвейеризации (команды фиксированной длины)", "Дешевизна", "Совместимость"], correct: 1, expl: "RISC позволяет легко распараллеливать простые команды." },
+        { stage: 3, q: "Какой блок процессора выполняет вычисления?", options: ["УУ", "АЛУ", "Кэш", "Регистр"], correct: 1, expl: "АЛУ (Арифметико-логическое устройство)." },
+        { stage: 3, q: "Какой регистр хранит адрес следующей команды?", options: ["Флагов", "Указатель стека", "Счетчик команд (PC)", "Аккумулятор"], correct: 2, expl: "Program Counter (Счетчик команд)." },
+        { stage: 3, q: "Какая шина устарела и использовалась только для видеокарт?", options: ["PCI", "AGP", "PCIe", "ISA"], correct: 1, expl: "AGP (Accelerated Graphics Port)." },
+
+        // ================= ЭТАП 4: ПАРАЛЛЕЛИЗМ И РЕЖИМЫ =================
+        { stage: 4, q: "Разбиение команды на этапы (выборка, дешифровка, выполнение) называется:", options: ["Суперскаляризация", "Конвейеризация", "Многопоточность", "Кэширование"], correct: 1, expl: "Конвейеризация (Pipeline)." },
+        { stage: 4, q: "Способность запускать более одной команды за такт:", options: ["Конвейер", "Суперскаляризация", "Гипертрейдинг", "Разгон"], correct: 1, expl: "Суперскалярность." },
+        { stage: 4, q: "Для чего нужен виртуальный режим (V86)?", options: ["Для 64-бит", "Для эмуляции реального режима внутри защищенного", "Для защиты", "Для охлаждения"], correct: 1, expl: "Запуск старых DOS-программ." },
+
+        // ================= ЭТАП 5: ПЛАТЫ, ПАМЯТЬ =================
+        { stage: 5, q: "Что из этого НЕ является форм-фактором материнской платы?", options: ["ATX", "Micro-ATX", "Mini-ITX", "SATA"], correct: 3, expl: "SATA — интерфейс для дисков." },
+        { stage: 5, q: "Что означает сертификат 80 Plus?", options: ["Мощность 80 Вт", "Высокий КПД", "80 разъемов", "Работа при 80 градусах"], correct: 1, expl: "Энергоэффективность блока питания." },
+        { stage: 5, q: "Что такое PnP (Plug and Play)?", options: ["Игровой порт", "Автоматическое распознавание и настройка устройств", "Тип шины", "Драйвер видеокарты"], correct: 1, expl: "Спецификация автоматической настройки." },
+        { stage: 5, q: "Какая память является постоянной (энергонезависимой)?", options: ["RAM", "ROM", "Кэш", "Регистры"], correct: 1, expl: "ROM (Read Only Memory)." },
+        { stage: 5, q: "На чем основан принцип записи в HDD?", options: ["Намагничивание", "Лазер", "Электрический заряд", "Фаза"], correct: 0, expl: "Магнитные пластины." },
+        { stage: 5, q: "Какая Flash-память используется в SSD?", options: ["NOR", "NAND", "DRAM", "SRAM"], correct: 1, expl: "NAND (дешевле и плотнее)." },
+
+        // ================= ЭТАП 6: ПЕРИФЕРИЯ =================
+        { stage: 6, q: "Где хранится кадр для монитора?", options: ["В ОЗУ", "В видеопамяти (VRAM)", "На HDD", "В кэше"], correct: 1, expl: "Видеопамять видеоадаптера." },
+        { stage: 6, q: "В основе какого проектора лежат микрозеркала?", options: ["LCD", "DLP", "CRT", "Лазерный"], correct: 1, expl: "DLP (Digital Light Processing)." },
+        { stage: 6, q: "Что преобразует цифровой звук в аналоговый для колонок?", options: ["АЦП", "ЦАП", "Микшер", "Усилитель"], correct: 1, expl: "ЦАП (Цифро-Аналоговый Преобразователь)." },
+        { stage: 6, q: "Какой принтер использует тонер и фотобарабан?", options: ["Матричный", "Струйный", "Лазерный", "Сублимационный"], correct: 2, expl: "Лазерный." },
+        { stage: 6, q: "Как работает матричная клавиатура?", options: ["Каждый провод отдельно", "Замыкание на пересечении строк и столбцов", "Оптика", "Радио"], correct: 1, expl: "Матрица контактов." },
+        { stage: 6, q: "Что такое трекбол?", options: ["Графический планшет", "Мышь с шариком на месте", "Джойстик", "Сканер"], correct: 1, expl: "Шарик вращается пальцами." },
+
+        // ================= ЭТАП 7: ОС - ОСНОВЫ =================
+        { stage: 7, q: "Что НЕ относится к функциям управления ресурсами ОС?", options: ["Управление процессами", "Управление памятью", "Диалог с пользователем", "Управление файлами"], correct: 2, expl: "Диалог — это организация работы." },
+        { stage: 7, q: "Какая ОС является однопользовательской и однозадачной?", options: ["Windows 10", "Linux", "MS-DOS", "Unix"], correct: 2, expl: "MS-DOS." },
+        { stage: 7, q: "Что определяет архитектура ОС?", options: ["Цвет", "Структуру и связи компонентов", "Цену", "Разрядность"], correct: 1, expl: "Структурная основа." },
+        { stage: 7, q: "Что такое ядро ОС?", options: ["Главная часть, управляющая ресурсами", "Оболочка", "Редактор", "Браузер"], correct: 0, expl: "Сердце ОС." },
+
+        // ================= ЭТАП 8: ЯДРО И ПРОЦЕССЫ =================
+        { stage: 8, q: "Преимущество монолитного ядра:", options: ["Высокая скорость", "Надежность", "Модульность", "Легкость"], correct: 0, expl: "Все в одном пространстве." },
+        { stage: 8, q: "Преимущество микроядра:", options: ["Скорость", "Надежность (сбой драйвера не роняет систему)", "Размер", "Простота"], correct: 1, expl: "Драйверы в user space." },
+        { stage: 8, q: "Чем процесс отличается от программы?", options: ["Ничем", "Программа — код, процесс — выполнение", "Программа быстрее", "Процесс на диске"], correct: 1, expl: "Процесс = программа + контекст." },
+        { stage: 8, q: "Что НЕ входит в контекст процесса?", options: ["Регистры", "Счетчик команд", "Исходный код", "Открытые файлы"], correct: 2, expl: "Исходный код — это текст." },
+        { stage: 8, q: "В какое состояние переходит процесс при запросе ввода-вывода?", options: ["Готовность", "Выполнение", "Блокировка", "Завершение"], correct: 2, expl: "Ожидание I/O." },
+        { stage: 8, q: "Что такое поток?", options: ["Программа", "Легковесный процесс, разделяющий память", "Прерывание", "Файл"], correct: 1, expl: "Общая память." },
+
+        // ================= ЭТАП 9: ПЛАНИРОВАНИЕ =================
+        { stage: 9, q: "Алгоритм FIFO означает:", options: ["Короткие первыми", "Первый пришел — первый вышел", "Приоритетный", "Циклический"], correct: 1, expl: "Очередь." },
+        { stage: 9, q: "Суть алгоритма SJF:", options: ["Долгие первыми", "Короткие первыми", "По кругу", "Случайно"], correct: 1, expl: "Shortest Job First." },
+        { stage: 9, q: "Что такое вытесняющее планирование?", options: ["До конца", "ОС может прервать процесс", "По очереди", "Сам решает"], correct: 1, expl: "Preemptive." },
+        { stage: 9, q: "Что такое SRT?", options: ["Shortest Remaining Time (вытесняющий SJF)", "Система реального времени", "Тип ядра", "Метод сжатия"], correct: 0, expl: "Прерывает процесс, если пришел более короткий." },
+        { stage: 9, q: "В чем недостаток алгоритма FIFO?", options: ["Сложность", "Эффект конвоя (короткие задания ждут за длинными)", "Требует много памяти", "Не поддерживает многозадачность"], correct: 1, expl: "Эффект конвоя." },
+
+        // ================= ЭТАП 10: WINDOWS И HARD MODE =================
+        { stage: 10, q: "Для чего нужна дефрагментация?", options: ["Удаление вирусов", "Упорядочивание фрагментов на HDD", "Сжатие", "Форматирование"], correct: 1, expl: "Для HDD." },
+        { stage: 10, q: "Что такое 'Расширенный раздел' диска?", options: ["Загрузочный", "Контейнер для логических разделов", "Основной", "Скрытый"], correct: 1, expl: "Служит для создания логических дисков." },
+        { stage: 10, q: "Соотнесите тип памяти и энергозависимость:", options: ["ОЗУ, Кэш — энергозависимы; ПЗУ, HDD — нет", "Все энергонезависимы", "Все энергозависимы", "ОЗУ и ПЗУ энергонезависимы"], correct: 0, expl: "Внутренняя стирается, внешняя хранится." },
+        { stage: 10, q: "Что общего у прерывания и DMA?", options: ["Для обмена с периферией", "Блокируют ЦП", "Не используются", "Только для защищенного режима"], correct: 0, expl: "Оба механизма I/O." },
+        { stage: 10, q: "Какие интерфейсы ПОСЛЕДОВАТЕЛЬНЫЕ?", options: ["USB, PCIe, SATA", "LPT, ATA", "Только USB", "Только PCI"], correct: 0, expl: "Бит за битом." },
+        { stage: 10, q: "Если в монолитном ядре сбой драйвера, что будет?", options: ["Продолжит работу", "Краш системы (BSOD)", "Перезапуск драйвера", "Переход в микроядро"], correct: 1, expl: "Драйвер в пространстве ядра." },
+        { stage: 10, q: "Команда для вызова 'Выполнить' в Windows:", options: ["Ctrl+R", "Win+R", "Alt+R", "Shift+R"], correct: 1, expl: "Win+R." },
+        { stage: 10, q: "Какая утилита Windows используется для разметки и сжатия томов?", options: ["Дефрагментация", "Управление дисками", "Очистка диска", "Восстановление системы"], correct: 1, expl: "diskmgmt.msc" }
+    ];
+
+    // ==========================================
+    // ЛОГИКА РАБОТЫ САЙТА
+    // ==========================================
+    
+    function switchView(viewId) {
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.theory-section, .quiz-section').forEach(sec => sec.classList.remove('active'));
+        
+        const buttons = document.querySelectorAll('.nav-btn');
+        if (viewId === 'theory-aas') buttons[0].classList.add('active');
+        if (viewId === 'theory-os') buttons[1].classList.add('active');
+        if (viewId === 'exam') buttons[2].classList.add('active');
+
+        document.getElementById(viewId).classList.add('active');
+        if (viewId === 'exam') {
+            backToMenu(); 
+        }
+    }
+
+    function renderTheory() {
+        const aasContainer = document.getElementById('theory-aas-container');
+        theoryAAS.forEach(item => {
+            aasContainer.innerHTML += `
+                <details>
+                    <summary>${item.title}</summary>
+                    <div class="theory-content">${item.text}</div>
+                </details>
+            `;
+        });
+
+        const osContainer = document.getElementById('theory-os-container');
+        theoryOS.forEach(item => {
+            osContainer.innerHTML += `
+                <details>
+                    <summary>${item.title}</summary>
+                    <div class="theory-content">${item.text}</div>
+                </details>
+            `;
+        });
+    }
+
+    let currentStage = 1;
+    let currentQuestionIndex = 0;
+    let stageQuestions = [];
+    let score = 0;
+    let errors = 0;
+    let canAnswer = true;
+
+    const stageNames = {
+        1: "Основы ААС", 2: "Архитектуры", 3: "Процессоры",
+        4: "Параллелизм", 5: "Платы и Шины", 6: "Память и Периферия",
+        7: "Основы ОС", 8: "Ядро и Процессы", 9: "Планирование",
+        10: "Windows + HARD"
+    };
+
+    function initMenu() {
+        const grid = document.getElementById('stage-grid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+            const btn = document.createElement('div');
+            btn.className = 'stage-btn';
+            btn.innerHTML = `<div class="num">${i}</div><div class="desc">${stageNames[i]}</div>`;
+            btn.onclick = () => startStage(i);
+            grid.appendChild(btn);
+        }
+    }
+
+    function backToMenu() {
+        document.getElementById('menu-screen').classList.remove('hide');
+        document.getElementById('quiz-screen').classList.add('hide');
+        document.getElementById('result-screen').classList.add('hide');
+        initMenu();
+    }
+
+    function startStage(stage) {
+        currentStage = stage;
+        score = 0;
+        errors = 0;
+        
+        document.getElementById('menu-screen').classList.add('hide');
+        document.getElementById('result-screen').classList.add('hide');
+        document.getElementById('quiz-screen').classList.remove('hide');
+        
+        stageQuestions = questionBank.filter(q => q.stage === stage);
+        for (let i = stageQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [stageQuestions[i], stageQuestions[j]] = [stageQuestions[j], stageQuestions[i]];
+        }
+        
+        currentQuestionIndex = 0;
+        document.getElementById('stage-num').innerText = stage;
+        document.getElementById('stage-q-total').innerText = stageQuestions.length;
+        document.getElementById('score-display').innerText = 0;
+        document.getElementById('errors-display').innerText = 0;
+        
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        canAnswer = true;
+        const currentQ = stageQuestions[currentQuestionIndex];
+        
+        document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+        document.getElementById('question-text').innerText = currentQ.q;
+        
+        const optsContainer = document.getElementById('options-container');
+        optsContainer.innerHTML = '';
+        
+        document.getElementById('explanation-text').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hide');
+        
+        const optsWithIndex = currentQ.options.map((opt, index) => ({ text: opt, isCorrect: index === currentQ.correct }));
+        for (let i = optsWithIndex.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [optsWithIndex[i], optsWithIndex[j]] = [optsWithIndex[j], optsWithIndex[i]];
+        }
+
+        optsWithIndex.forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt.text;
+            div.onclick = () => selectAnswer(div, opt.isCorrect, currentQ.expl, currentQ);
+            optsContainer.appendChild(div);
+        });
+        
+        const percent = ((currentQuestionIndex) / stageQuestions.length) * 100;
+        document.getElementById('progress-bar').style.width = percent + '%';
+    }
+
+    function selectAnswer(selectedDiv, isCorrect, explanation, currentQ) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const allOptions = document.querySelectorAll('.option');
+        allOptions.forEach(opt => opt.classList.add('disabled'));
+
+        if (isCorrect) {
+            selectedDiv.classList.add('correct');
+            score++;
+            document.getElementById('score-display').innerText = score;
+        } else {
+            selectedDiv.classList.add('wrong');
+            errors++;
+            document.getElementById('errors-display').innerText = errors;
+            allOptions.forEach(opt => {
+                if (opt.innerText === currentQ.options[currentQ.correct]) {
+                    opt.classList.add('correct');
+                }
+            });
+        }
+
+        const expEl = document.getElementById('explanation-text');
+        expEl.innerHTML = `<strong>Разбор:</strong> ${explanation}`;
+        expEl.style.display = 'block';
+        document.getElementById('next-btn').classList.remove('hide');
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < stageQuestions.length) {
+            loadQuestion();
+        } else {
+            finishStage();
+        }
+    }
+
+    function finishStage() {
+        document.getElementById('quiz-screen').classList.add('hide');
+        document.getElementById('result-screen').classList.remove('hide');
+        
+        document.getElementById('final-score').innerText = `${score} / ${stageQuestions.length}`;
+        
+        const percent = (score / stageQuestions.length) * 100;
+        const msg = document.getElementById('result-message');
+        if (percent === 100) {
+            msg.innerText = "ИДЕАЛЬНО! Ты готов к этому разделу на 100%.";
+            msg.style.color = "var(--correct-border)";
+        } else if (percent >= 80) {
+            msg.innerText = "ОТЛИЧНО! Осталось подтянуть пару вопросов.";
+            msg.style.color = "#4caf50";
+        } else {
+            msg.innerText = "СЛАБО. Прочитай теорию и попробуй снова.";
+            msg.style.color = "var(--primary-red)";
+        }
+    }
+
+    window.onload = () => {
+        renderTheory();
+        initMenu();
+    };
+
+</script>
+</body>
+</html>
